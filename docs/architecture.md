@@ -16,7 +16,8 @@
 
 ### 网页工具
 
-- **单个 HTML 文件**：结构、样式、逻辑都在 `index.html` 里，没有依赖，双击就能用，也能放到任何静态托管上。
+- **三个文件，零依赖**：`index.html` 结构、`style.css` 样式、`app.js` 逻辑，不需要框架和构建，双击就能用，也能放到任何静态托管上。
+- **私人版 vs 公开版**：私人版接了云端文档数据库，手机、电脑和 AI 助手共用一份数据；公开版只存 localStorage，保证示例数据不离开浏览器。
 - **数据保存在本地**：用浏览器的 `localStorage`，键名都以 `lma.` 开头：
   - `cfg`：名单、我是谁、已加入的群、工资规则
   - `sched`：排班数组
@@ -50,7 +51,8 @@
 
 ### Web tool
 
-- **One HTML file.** Markup, styles and logic all live in `index.html` with no dependencies. Open it directly or put it on any static host.
+- **Three files, no dependencies.** `index.html` for markup, `style.css` for styles and `app.js` for logic. No framework or build step. Open it directly or put it on any static host.
+- **Private vs public version.** The private version used a cloud document database so phone, laptop and the AI assistant shared one copy of the data. The public version keeps everything in localStorage so demo data never leaves the browser.
 - **Local data.** Everything is in the browser's `localStorage`, under keys prefixed `lma.`:
   - `cfg`: names, who I am, groups I'm in, pay rules
   - `sched`: the schedule array
