@@ -29,7 +29,7 @@
 
 ## 快速开始
 
-1. 下载 `index.html`，用浏览器打开即可，不需要安装、不需要服务器。
+1. 下载整个仓库（或 `index.html`、`style.css`、`app.js` 三个文件），用浏览器打开 `index.html` 即可，不需要安装、不需要服务器。
 2. 首次打开会加载示例数据，可以直接点一遍体验。
 3. 在「设置」里换成自己的名单，用「手动加一场」录排班。接入 AI 助手后，排班由它自动同步，不用手动录；它写入的数据格式见 [`examples/schedule.sample.json`](examples/schedule.sample.json)。
 
@@ -54,6 +54,50 @@
 另外还可以只读地查看聊天软件（如 WhatsApp 网页版）的**群名列表**，判断你是否已在某位主播的群里。
 
 详细流程见 [`docs/workflow.md`](docs/workflow.md)，技术结构见 [`docs/architecture.md`](docs/architecture.md)。
+
+## 技术栈
+
+| 方面 | 用到的技术 |
+|---|---|
+| 网页工具 | 原生 **HTML / CSS / JavaScript**，不用框架、不用构建。移动端优先（iOS 分组卡片风格 + Notion 配色） |
+| 数据 | 浏览器 **localStorage**。私人版用的是**云端文档数据库**，手机和电脑数据互通，AI 助手也能读写同一份数据；公开演示版改成只存本地，数据不离开浏览器 |
+| 逻辑 | 按分钟计算的工资引擎（试用 / 正式时薪，周末、晚间、深夜加成，叠加或取最高）；主播情境判断（连场、休息、单人场）；中英 **i18n** 字典 |
+| AI Agent | **Claude** + **Agent Skill**（`agent/SKILL.md`）：用**浏览器自动化**读排班后台、写手机**日历**提醒、**定时任务**定期同步，并写明安全规则 |
+| 工具脚本 | **Python**（标准库）工时对账脚本；**Python + Playwright** 自动生成 README 截图 |
+
+## 工具脚本
+
+```bash
+# 把工具里记的工时和工资单对账（只用标准库）
+python tools/check_hours.py examples/export.sample.json examples/payslip.sample.csv
+
+# 用示例数据重新生成 screenshot.png
+pip install playwright pillow && python -m playwright install chromium
+python tools/screenshots.py
+```
+
+对账脚本的输出示例：
+
+```
+DIFFERENT        2026-12-14 room B 18:01  logged 1h59 vs payslip 1h29 (-30 min)
+MISSING ON SLIP  2026-12-17 room A 14:02  logged 1h58
+------------------------------------------------------------
+Logged total : 51h25  (26 shifts)
+Payslip total: 48h57  (25 shifts)
+2 shift(s) to check.
+```
+
+## 项目结构
+
+```
+index.html            页面结构
+style.css             样式
+app.js                逻辑（状态、工资计算、消息、中英切换）
+agent/SKILL.md        给 AI 助手的技能说明
+docs/                 工作流程和技术结构
+tools/                Python 脚本：工时对账、截图
+examples/             示例排班、导出数据、工资单
+```
 
 ## ⚠️ 声明
 

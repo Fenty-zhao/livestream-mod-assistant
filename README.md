@@ -29,7 +29,7 @@ While working as a moderator at a livestream e-commerce company, my day involved
 
 ## Getting started
 
-1. Download `index.html` and open it in a browser. No install or server needed.
+1. Download the repository (or just `index.html`, `style.css` and `app.js`) and open `index.html` in a browser. No install or server needed.
 2. The first load fills in demo data so you can click through straight away.
 3. Replace the names in Settings and add shifts with Add a shift. With the AI assistant connected it syncs the schedule for you, so there's nothing to type in. The data format it writes is in [`examples/schedule.sample.json`](examples/schedule.sample.json).
 
@@ -54,6 +54,50 @@ Data stays in your own browser's `localStorage` and is never uploaded.
 It can also look at a chat app's **list of group names** (for example WhatsApp Web), read-only, to tell whether you're already in a host's group.
 
 See [`docs/workflow.md`](docs/workflow.md) for the full workflow and [`docs/architecture.md`](docs/architecture.md) for the technical structure.
+
+## Tech stack
+
+| Area | What's used |
+|---|---|
+| Web app | Vanilla **HTML / CSS / JavaScript**, no framework or build step. Mobile-first layout (iOS-style grouped cards, Notion colour palette) |
+| Data | Browser **localStorage**. The private version used a **cloud document database** so phone and laptop stayed in sync and the AI assistant could read and write the same data; the public demo stores everything locally so no data leaves the browser |
+| Logic | Per-minute pay engine (trial and standard rates, weekend / evening / late-night bonuses, add or highest), host context (back-to-back streams, breaks, solo shifts), **i18n** dictionary for Chinese / English |
+| AI agent | **Claude** with an **Agent Skill** (`agent/SKILL.md`): **browser automation** to read the scheduling back office, phone **calendar** reminders, **scheduled tasks** for periodic sync, with written safety rules |
+| Tooling | **Python** (standard library) hours checker; **Python + Playwright** script that generates the README screenshots |
+
+## Tools
+
+```bash
+# Compare logged hours with a payslip (standard library only)
+python tools/check_hours.py examples/export.sample.json examples/payslip.sample.csv
+
+# Regenerate screenshot.png from the demo data
+pip install playwright pillow && python -m playwright install chromium
+python tools/screenshots.py
+```
+
+Sample output of the hours checker:
+
+```
+DIFFERENT        2026-12-14 room B 18:01  logged 1h59 vs payslip 1h29 (-30 min)
+MISSING ON SLIP  2026-12-17 room A 14:02  logged 1h58
+------------------------------------------------------------
+Logged total : 51h25  (26 shifts)
+Payslip total: 48h57  (25 shifts)
+2 shift(s) to check.
+```
+
+## Project structure
+
+```
+index.html            page markup
+style.css             styles
+app.js                app logic (state, pay engine, messages, i18n)
+agent/SKILL.md        skill file for the AI assistant
+docs/                 workflow and architecture notes
+tools/                Python scripts: hours check, screenshots
+examples/             sample schedule, export and payslip
+```
 
 ## ⚠️ Disclaimer
 
