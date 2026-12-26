@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livestream Mod Assistant · 直播场控助手</title>
+<style>
+/* Palette: Notion official colours · Layout: Apple iOS grouped style */
+:root{
+  --bg:#F7F7F5;--card:#FFFFFF;--ink:#37352F;--mute:#787774;--faint:#9B9A97;--line:rgba(55,53,47,.09);--fill:#F1F1EF;
+  --blue:#337EA9;--blue-bg:#E7F3F8;--green:#448361;--green-bg:#EDF3EC;--yellow:#CB912F;--yellow-bg:#FBF3DB;
+  --red:#D44C47;--red-bg:#FDEBEC;--orange:#D9730D;--orange-bg:#FBECDD;--purple:#9065B0;--purple-bg:#F6F3F9;
+  --wa:#25D366;--r:12px
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden;margin:0 auto;max-width:520px;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Segoe UI",sans-serif;padding:0 16px 64px;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 2px 4px;gap:8px}
+header h1{font-size:24px;font-weight:700;margin:0;letter-spacing:-.4px}
+header h1 small{display:block;font-size:12px;font-weight:500;color:var(--faint);letter-spacing:0}
+.hdr{display:flex;gap:6px;align-items:center}
+.lang{display:flex;background:var(--fill);border-radius:8px;padding:2px}
+.lang button{border:0;background:none;padding:4px 10px;font:inherit;font-size:12px;font-weight:600;color:var(--mute);border-radius:6px}
+.lang button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.eye{border:0;background:var(--fill);border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;font-weight:600;color:var(--mute)}
+.eye.on{background:var(--blue-bg);color:var(--blue)}
+.demo{font-size:12px;color:var(--mute);margin:2px 2px 10px}
+.codes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--faint);margin:0 2px 8px}
+.codes button{border:0;background:var(--fill);border-radius:6px;padding:4px 8px;font:inherit;font-size:12px;color:var(--ink)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 10px}
+.tabs .segc{display:grid;grid-template-columns:repeat(4,1fr);background:#EBEBE9;border-radius:9px;padding:2px}
+.tabs button{border:0;background:none;padding:7px 0;font:inherit;font-size:13px;font-weight:600;color:var(--ink);border-radius:7px}
+.tabs button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sec-h{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;margin:16px 4px 6px;display:flex;justify-content:space-between}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.03)}
+.card h2{font-size:15px;font-weight:650;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 small{font-weight:500;color:var(--faint);font-size:12px}
+label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px;font-weight:500}
+input,select,textarea{width:100%;min-width:0;font:inherit;font-size:15px;padding:8px 11px;border:1px solid transparent;border-radius:8px;background:var(--fill);color:var(--ink);-webkit-appearance:none;appearance:none}
+input,select{height:40px}
+textarea{min-height:90px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px}
+input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:18px;height:18px;padding:0;flex:none;accent-color:var(--blue)}
+select{background-image:linear-gradient(45deg,transparent 50%,#999 50%),linear-gradient(135deg,#999 50%,transparent 50%);background-position:calc(100% - 15px) 17px,calc(100% - 11px) 17px;background-size:4px 4px;background-repeat:no-repeat;padding-right:26px}
+input:focus,select:focus,textarea:focus{outline:none;background:#fff;border-color:var(--blue);box-shadow:0 0 0 3px rgba(51,126,169,.15)}
+input.key{height:46px;font-size:20px;font-weight:650;background:var(--yellow-bg);color:var(--ink)}
+input.key::placeholder{font-size:13px;font-weight:400;color:var(--faint)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row>*{min-width:0}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.row3>*{min-width:0}
+.tin{display:flex;gap:6px}.tin input{flex:1}
+.btn{display:block;width:100%;margin-top:10px;padding:10px;border:0;border-radius:9px;background:var(--blue);color:#fff;font:inherit;font-size:15px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer}
+.btn.sec{background:var(--fill);color:var(--ink)}
+.btn.sm{width:auto;margin:0;padding:0 14px;height:40px;font-size:14px}
+.btn.key{height:46px}.tin input.key+.btn.sm{height:46px}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.ghost{background:none;color:var(--red);font-size:13px;padding:6px;margin-top:6px}
+.btn.receipt{background:var(--orange-bg);color:var(--orange)}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.btnrow .btn{margin:0}
+.out{white-space:pre-wrap;background:var(--fill);border-radius:9px;padding:10px 12px;margin-top:10px;font-size:14px;word-break:break-word}
+.hint{font-size:12px;color:var(--faint);margin-top:6px}
+.warn{background:var(--red-bg);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13px;color:var(--red)}
+.warn .out{color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{padding:8px 0;border:0;border-radius:8px;background:var(--fill);font:inherit;font-size:13px;font-weight:600;color:var(--mute)}
+.seg .g.on{background:var(--green-bg);color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
+.seg .y.on{background:var(--yellow-bg);color:var(--yellow);box-shadow:inset 0 0 0 1.5px var(--yellow)}
+.seg .r.on{background:var(--red-bg);color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.sub{display:grid;grid-template-columns:1fr 1fr;background:#EBEBE9;border-radius:9px;padding:2px;margin-bottom:10px}
+.sub button{border:0;background:none;padding:7px 0;font:inherit;font-size:13px;font-weight:600;border-radius:7px;color:var(--ink)}.sub button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:44px;height:40px;border:0;border-radius:8px;background:var(--fill);font-size:20px;color:var(--ink)}
+.stepper span{flex:1;text-align:center;font-size:18px;font-weight:650}
+.toggle{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.diff{margin-top:8px;padding:9px 12px;border-radius:9px;background:var(--blue-bg);color:var(--blue);font-size:14px}.diff b{font-size:17px}.diff:empty{display:none}
+.shift{display:block;width:100%;text-align:left;padding:10px 12px;margin-top:6px;border:0;border-radius:10px;background:var(--fill);font:inherit;font-size:14px;line-height:1.45;cursor:pointer;color:var(--ink)}
+.shift b{font-size:15px}.shift small{color:var(--mute)}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:5px;margin-left:6px;vertical-align:1px}
+.badge.solo{background:var(--orange-bg);color:var(--orange)}.badge.pair{background:var(--fill);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.ck{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:.5px solid var(--line);font-size:14px}.ck:first-child{border-top:0}
+.ck.done span{color:var(--faint);text-decoration:line-through}
+.msg{padding:10px 0;border-top:.5px solid var(--line)}.msg:first-child{border-top:0;padding-top:0}.msg .t{font-size:12px;font-weight:600;color:var(--mute)}
+.msg .btnrow{margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:var(--fill);border-radius:9px;padding:8px 10px}.stat{min-width:0}.stat small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat b{font-size:17px;font-weight:650}
+.wk{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}.wk button{width:36px;height:32px;border:0;border-radius:8px;background:var(--fill);font-size:17px;color:var(--ink)}.wk b{font-size:14px}
+.ent{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid var(--line);font-size:14px}.ent:first-child{border-top:0}.ent .m{flex:1;min-width:0}.ent .m small{display:block;color:var(--faint);font-size:12px;margin-top:1px}.ent .rm{color:var(--mute)}.ent .rt{text-align:right;flex:none}.ent .rt b{display:block;font-size:15px;font-weight:600}.ent .rt small{color:var(--faint);font-size:12px}
+.ent label{display:flex;align-items:center;gap:4px;margin:0;font-size:12px}.ent .x{color:var(--faint);padding:4px 8px;cursor:pointer;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{background:var(--fill);border-radius:6px;padding:3px 9px;font-size:13px}.chip b{margin-left:5px;color:var(--faint);font-weight:400;cursor:pointer}
+.chip.on{background:var(--green-bg);color:var(--green);font-weight:600}
+details{margin-top:10px}details>summary{font-size:14px;font-weight:600;cursor:pointer;padding:4px 0;color:var(--ink)}
+.log{font-size:12px;color:var(--faint);margin-top:8px}.log div{padding:4px 0;border-top:.5px dashed var(--line)}
+.rcpt{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none;align-items:flex-start;justify-content:center;padding:28px 16px;overflow:auto;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.rcpt.show{display:flex}
+.paper{background:#fff;max-width:380px;width:100%;border-radius:14px;padding:18px 16px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px;line-height:1.6;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.paper h3{text-align:center;margin:0 0 4px;font-size:16px}.paper .dash{border-top:1px dashed #ddd;margin:10px 0}.paper .r{display:flex;justify-content:space-between;gap:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(55,53,47,.92);color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:30}.toast.show{opacity:1}
+.empty{color:var(--faint);font-size:13px;padding:4px 0}
+.masked{letter-spacing:1px;color:var(--faint)}
+.list .li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:.5px solid var(--line);font-size:13px}.list .li:first-child{border-top:0}.list .li span:first-child{flex:1}.list .li .x{flex:none;color:var(--faint);cursor:pointer;padding:2px 8px;font-size:16px}
+[data-pane]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1><span data-i="appTitle"></span><small data-i="appSub"></small></h1>
+  <div class="hdr"><button class="eye" id="eye"></button><div class="lang" id="lang"><button data-l="zh">中</button><button data-l="en">EN</button></div></div>
+</header>
+<div class="demo" data-i="demoNote"></div>
+<nav class="tabs" id="tabs"><div class="segc">
+  <button data-tab="today" data-i="tabToday"></button><button data-tab="report" data-i="tabReport"></button><button data-tab="hours" data-i="tabHours"></button><button data-tab="set" data-i="tabSet"></button>
+</div></nav>
+
+<!-- TODAY -->
+<div class="sub" data-pane="today" id="subSeg"><button data-sub="td" data-i="subToday"></button><button data-sub="tm" data-i="subTomorrow"></button></div>
+<section class="card" data-pane="today" data-sub="td">
+  <h2><span id="tdTitle"></span><small id="tdUpd"></small></h2>
+  <div id="tdShifts"></div>
+  <div class="hint" data-i="tdHint"></div>
+</section>
+<section class="card" data-pane="today" data-sub="td">
+  <h2><span data-i="preTitle"></span><small id="preProg"></small></h2>
+  <div id="preList"></div>
+</section>
+<section class="card" data-pane="today" data-sub="td">
+  <h2><span data-i="postTitle"></span><small id="postProg"></small></h2>
+  <div id="postList"></div>
+</section>
+<section class="card" data-pane="today" data-sub="td">
+  <h2><span data-i="aiTitle"></span></h2>
+  <div class="codes" id="codes"></div>
+  <div class="hint" data-i="aiHint"></div>
+</section>
+<section class="card" data-pane="today" data-sub="tm">
+  <h2><span data-i="tmTitle"></span><small id="tmSub"></small></h2>
+  <div id="tmList"></div>
+</section>
+
+<!-- REPORT -->
+<section class="card" data-pane="report">
+  <h2><span data-i="r1"></span><small id="dateShow"></small></h2>
+  <label data-i="pickShift"></label>
+  <select id="shiftSel"></select>
+  <label data-i="actualStart"></label>
+  <div class="tin"><input id="start" class="key" inputmode="numeric" data-ip="phTime"><button class="btn sec sm" data-now="start" data-i="now"></button></div>
+  <div class="hint" id="whoLine"></div>
+  <details><summary data-i="shiftDetail"></summary>
+    <div class="row"><div><label data-i="room"></label><select id="room"></select></div><div><label data-i="host"></label><select id="host"></select></div></div>
+    <div class="row"><div><label data-i="mod"></label><select id="mod"></select></div><div><label data-i="date"></label><input id="date" type="date"></div></div>
+    <div class="row"><div><label data-i="schS"></label><input id="schS" inputmode="numeric" data-ip="phTime"></div><div><label data-i="schE"></label><input id="schE" inputmode="numeric" data-ip="phTime"></div></div>
+  </details>
+  <button class="btn ghost" id="newSession" data-i="reset"></button>
+</section>
+
+<section class="card" data-pane="report">
+  <h2><span data-i="r2"></span><small id="slotHint"></small></h2>
+  <label data-i="slotLabel"></label>
+  <div class="stepper"><button id="minus">−</button><span id="slot">0.5h</span><button id="plus">+</button></div>
+  <div class="toggle"><input type="checkbox" id="first"><label for="first" style="margin:0;color:var(--ink);font-size:15px" data-i="firstLabel"></label></div>
+  <div id="baseBox"><label data-i="baseLabel"></label><input id="base" class="key" type="number" inputmode="decimal" data-ip="phBase"></div>
+  <label data-i="curLabel"></label>
+  <input id="cur" class="key" type="number" inputmode="decimal" data-ip="phCur">
+  <div class="diff" id="diffLine"></div>
+  <label data-i="status"></label>
+  <div class="seg" id="color"><button class="g" data-v="g"></button><button class="y" data-v="y"></button><button class="r" data-v="r"></button></div>
+  <div class="out" id="halfOut"></div>
+  <button class="btn" id="copyHalf" data-i="copyHalf"></button>
+  <div class="warn" id="zeroBox" style="display:none"><b data-i="zeroTitle"></b><div class="out" id="zeroOut"></div><button class="btn sec" id="copyZero" data-i="copyMsg"></button></div>
+  <div class="log" id="log"></div>
+</section>
+
+<section class="card" data-pane="report">
+  <h2 data-i="r3"></h2>
+  <div class="row">
+    <div><label data-i="endLabel"></label><div class="tin"><input id="end" class="key" inputmode="numeric" data-ip="phTime"></div></div>
+    <div><label data-i="finLabel"></label><input id="fin" class="key" type="number" inputmode="decimal"></div>
+  </div>
+  <button class="btn sec" data-now="end" data-i="endNow"></button>
+  <div class="out" id="sumOut"></div>
+  <button class="btn" id="copySum" data-i="copySum"></button>
+  <button class="btn receipt" data-rcpt="1" data-i="receiptBtn"></button>
+</section>
+
+<!-- HOURS -->
+<section class="card" data-pane="hours">
+  <h2><span data-i="hoursTitle"></span><small data-i="hoursSub"></small></h2>
+  <div class="wk"><button id="wkPrev">‹</button><b id="wkLabel"></b><button id="wkNext">›</button></div>
+  <div class="stats" id="wkStats"></div>
+  <div id="wkList"></div>
+  <div class="btnrow"><button class="btn receipt" data-rcpt="1" data-i="receiptShort"></button><button class="btn sec" id="copyWeek" data-i="copyWeek"></button></div>
+  <div class="stats" id="moStats" style="margin-top:12px"></div>
+  <details><summary data-i="manualAdd"></summary>
+    <div class="row"><div><label data-i="date"></label><input id="mDate" type="date"></div><div><label data-i="room"></label><select id="mRoom"></select></div></div>
+    <div class="row"><div><label data-i="actS"></label><input id="mS" type="time"></div><div><label data-i="actE"></label><input id="mE" type="time"></div></div>
+    <button class="btn sec" id="mAdd" data-i="add"></button>
+  </details>
+  <details id="payBox"><summary data-i="payRules"></summary>
+    <div class="row"><div><label data-i="pTrial"></label><input id="pTrial" type="number" step="0.01"></div><div><label data-i="pBase"></label><input id="pBase" type="number" step="0.01"></div></div>
+    <div class="row"><div><label data-i="pTrialH"></label><input id="pTrialH" type="number"></div><div><label data-i="pOffset"></label><input id="pOffset" type="number" step="0.01"></div></div>
+    <div class="row"><div><label data-i="pWknd"></label><input id="pWknd" type="number"></div><div><label data-i="pStack"></label><select id="pStack"><option value="max"></option><option value="add"></option></select></div></div>
+    <div class="row"><div><label data-i="pEve"></label><input id="pEve" type="number"></div><div><label data-i="pEveH"></label><input id="pEveH" type="number"></div></div>
+    <div class="row"><div><label data-i="pLate"></label><input id="pLate" type="number"></div><div><label data-i="pLateH"></label><input id="pLateH" type="number"></div></div>
+    <div class="row"><div><label data-i="pTaxi1"></label><input id="pTaxi1" type="number"></div><div><label data-i="pTaxi2"></label><input id="pTaxi2" type="number"></div></div>
+    <div class="hint" data-i="payHint"></div>
+  </details>
+</section>
+
+<!-- SETTINGS -->
+<div class="sec-h" data-pane="set" data-i="hMe"></div>
+<section class="card" data-pane="set">
+  <div class="row"><div><label data-i="me"></label><select id="me"></select></div><div><label data-i="arrive"></label><input id="arrive" type="number" inputmode="numeric"></div></div>
+  <div class="hint" data-i="meHint"></div>
+</section>
+
+<div class="sec-h" data-pane="set" data-i="hSched"></div>
+<section class="card" data-pane="set">
+  <h2><span data-i="addShift"></span></h2>
+  <div class="row"><div><label data-i="date"></label><input id="aDate" type="date"></div><div><label data-i="room"></label><select id="aRoom"></select></div></div>
+  <div class="row"><div><label data-i="schS"></label><input id="aS" type="time"></div><div><label data-i="schE"></label><input id="aE" type="time"></div></div>
+  <div class="row"><div><label data-i="host"></label><select id="aHost"></select></div><div><label data-i="mod"></label><select id="aMod"></select></div></div>
+  <button class="btn" id="aAdd" data-i="addShiftBtn"></button>
+  <label data-i="upcoming" style="margin-top:14px"></label>
+  <div class="list" id="schedList"></div>
+  <details><summary data-i="advJson"></summary>
+    <div class="hint" data-i="schedHint" style="margin-bottom:6px"></div>
+    <textarea id="schedTxt"></textarea>
+    <div class="btnrow"><button class="btn sec" id="schedShow" data-i="schedShow"></button><button class="btn sec" id="schedLoad" data-i="schedLoad"></button></div>
+  </details>
+</section>
+
+<div class="sec-h" data-pane="set" data-i="hNames"></div>
+<section class="card" data-pane="set">
+  <div class="hint" data-i="namesHint" style="margin-top:0"></div>
+  <label data-i="addRoom"></label><div class="tin"><input id="newRoom" data-ip="phRoom"><button class="btn sec sm" id="addRoom" data-i="add"></button></div><div class="chips" id="roomChips"></div>
+  <label data-i="addHost"></label><div class="tin"><input id="newHost" data-ip="phHost"><button class="btn sec sm" id="addHost" data-i="add"></button></div><div class="chips" id="hostChips"></div>
+  <label data-i="addMod"></label><div class="tin"><input id="newMod" data-ip="phMod"><button class="btn sec sm" id="addMod" data-i="add"></button></div><div class="chips" id="modChips"></div>
+</section>
+
+<div class="sec-h" data-pane="set" data-i="hGroups"></div>
+<section class="card" data-pane="set">
+  <div class="hint" data-i="groupsHint" style="margin-top:0"></div>
+  <div class="chips" id="grpChips"></div>
+</section>
+
+<div class="sec-h" data-pane="set" data-i="setData"></div>
+<section class="card" data-pane="set">
+  <div class="btnrow" style="margin-top:0"><button class="btn sec" id="exportAll" data-i="exportAll"></button><button class="btn sec" id="resetAll" data-i="resetAll" style="color:var(--red)"></button></div>
+</section>
+
+<div class="rcpt" id="rcpt"><div class="paper" id="paper"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ i18n ============ */
+const I18N={
+zh:{appTitle:"直播场控助手",appSub:"Livestream Mod Assistant",demoNote:"示例数据：直播间、主播、场控均为虚构代号（A/B/C…），金额为演示值。",
+tabToday:"今天",tabReport:"播报",tabHours:"工时",tabSet:"设置",subToday:"今天 · 当天",subTomorrow:"明天 · 提前确认",
+tdHint:"点一场直接进入「播报」，自动带出直播间、主播和排班时间。",preTitle:"开播前",postTitle:"下播后",tmTitle:"明天的主播确认",
+pre:["确认主播已到 / 在路上","打开直播后台和数据面板","检查设备：手机电量、灯光、收音","核对今天的商品和价格","开播后发第一条播报"],
+post:["发下播总结","数据截图存档","整理直播间、设备充电","核对实际下播时间"],
+r1:"① 本场设置",pickShift:"选场次（今天我的排班）",actualStart:"实际开播时间",now:"现在",shiftDetail:"场次详情（选场次后自动填好）",
+room:"直播间",host:"主播",mod:"场控",date:"日期",schS:"排班开始",schE:"排班结束",reset:"清空本场，重新开始",
+r2:"② 半小时播报",slotLabel:"这位主播已播时长",firstLabel:"首场（直播间刚开播，后台数据全部属于这位主播）",baseLabel:"上一位主播下播时的累计 GMV（£）",
+curLabel:"后台当前累计 GMV（£）",status:"主播状态",sg:"绿 · 好",sy:"黄 · 累",sr:"红 · 不好",cg:"绿",cy:"黄",cr:"红",
+copyHalf:"复制播报",zeroTitle:"⚠ 已播满 1 小时，GMV 仍为 0，建议在群里确认是否继续",copyMsg:"复制确认消息",
+r3:"③ 下播总结",endLabel:"下播时间",finLabel:"下播时累计 GMV（£）",endNow:"下播时间填「现在」",copySum:"复制总结并记工时",receiptBtn:"🧾 看今天的小票",receiptShort:"🧾 今天的小票",
+hoursTitle:"④ 工时 & 工资",hoursSub:"复制总结时自动记录",copyWeek:"📋 复制本周工时",manualAdd:"手动补一条",actS:"实际开始",actE:"实际结束",add:"添加",
+payRules:"工资规则（示例值，按你的工资单修改）",pTrial:"试用期时薪 £",pBase:"正式时薪 £",pTrialH:"试用期小时数",pOffset:"记录之外已做的小时",pWknd:"周末加成 %",pStack:"多种加成",
+stackMax:"不叠加（取最高）",stackAdd:"叠加",pEve:"晚间加成 %",pEveH:"晚间加成起始（点）",pLate:"深夜加成 %",pLateH:"深夜加成起始（点）",pTaxi1:"深夜下班打车补贴 £",pTaxi2:"0 点后打车补贴 £",
+payHint:"按分钟计算。打车补贴只在勾选「打车」的那一条生效。",
+setPeople:"名单与偏好",me:"我是哪位场控",arrive:"提醒主播提前几分钟到",addRoom:"直播间",addHost:"主播",addMod:"场控",groupsLabel:"",groupsHint:"点一下切换（绿色 = 已在群里）。明天的单人场如果你还没进那位主播的群，「明天」里会自动生成一条请运营拉你进群的消息。",
+setData:"数据",schedImport:"导入排班（JSON 数组）",schedLoad:"导入（覆盖）",schedShow:"显示当前",
+schedHint:"平时用上面的「手动加一场」就够了。这里是给 AI 助手批量写入整周排班用的，格式见 README。",
+exportAll:"导出全部数据",resetAll:"恢复示例数据",
+copied:"已复制",saved:"已保存",imported:"已导入 {n} 条排班",badJson:"JSON 格式不对",confirmReset:"确定清空并恢复示例数据？",
+noShifts:"今天没有你的排班",noShiftsTm:"明天没有你的排班",solo:"单人场",pair:"有搭档",
+wd:["周日","周一","周二","周三","周四","周五","周六"],
+todayTitle:"{md} {wd} · {n} 场",tmSub:"{md} {wd}",
+confirmCard:"发给 {host}",askCard:"发给运营（还没进 {host} 的群）",
+askMsg:"Hi～明天（{md}）我跟 {host} 有直播（{list}），麻烦拉我进她的群，谢谢！",
+zeroMsg:"{room} {host} 已播 {slot}h，GMV 仍为 0，请问是否继续？",
+halfFmt:"{md} {room}, {host}, {slot}h, GMV {gmv}, GMV/h {gmvh}, {color}",
+sumFmt:"{md} {room}\n{s}-{e}（{dur}）- GMV £{gmv}（GMV/h £{gmvh}）- {host} - {mod}",
+diffFirst:"首场：这位主播 GMV = 当前累计 = <b>£{v}</b>",diffNorm:"这位主播 GMV = 当前 − 基数 = <b>£{v}</b>",diffNeg:"⚠ 当前累计比基数还小，检查一下数字",
+fillHint:"填好上面的信息后，这里生成播报",fillSum:"填好下播时间和 GMV 后生成",
+who:"{room} · {host} · {mod}",
+wkLabel:"{a} – {b}",stHours:"本周实际时长",stPay:"本周预估收入",stMoH:"{m}月时长",stMoP:"{m}月收入（税前）",
+taxi:"打车",del:"删除",noEnt:"这一周还没有记录",
+rcTitle:"工作已完成",rcAct:"实际时长",rcSch:"排班时长",rcWage:"工资（税前）",rcTaxi:"打车补贴",rcNet:"合计（税前）",rcNote:"按工时规则估算，以工资单为准",rcBye:"辛苦啦，下班 👋",close:"关闭",rcNone:"还没有工时记录",
+weekCopy:"工时 {a} ~ {b}，共 {h}",
+codesLead:"",aiTitle:"AI 助手指令",aiHint:"点一下复制，发给你自己的 AI 助手。每条的意思见 README。",schShort:"排班",
+codes:[["sync","同步排班"],["remind","加今天提醒"],["moved","按实际开播改提醒"],["hours","核对工时"]],
+roomP:"直播间",hostP:"主播",modP:"场控",slotHint:"第 {n} 次播报",hMe:"我的信息",meHint:"「今天 / 明天」只显示这位场控的场次；确认消息里的到场时间 = 开播时间 − 这里的分钟数。",hSched:"排班",addShift:"手动加一场",addShiftBtn:"＋ 加入排班",upcoming:"接下来的排班",advJson:"高级：批量导入（给 AI 助手用）",hNames:"名单",namesHint:"这里的名字会出现在所有下拉框里。直接输入名字，点「添加」；点名字旁边的 × 删除。",hGroups:"我已加入的主播群",phRoom:"如：直播间E",phHost:"如：主播G",phMod:"如：场控D",eyeOff:"金额已隐藏",eyeOn:"金额显示中",openWA:"在 WhatsApp 打开",shiftAdded:"已加入排班",needFields:"日期、直播间、开始、结束都要填",noUpcoming:"还没有排班"},
+en:{appTitle:"Livestream Mod Assistant",appSub:"直播场控助手",demoNote:"Demo data: rooms, hosts and moderators are fictional codes (A/B/C…). Amounts are sample values.",
+tabToday:"Today",tabReport:"Report",tabHours:"Hours",tabSet:"Settings",subToday:"Today",subTomorrow:"Tomorrow · confirm",
+tdHint:"Tap a shift to open it in Report with room, host and scheduled time filled in.",preTitle:"Before going live",postTitle:"After the stream",tmTitle:"Confirm tomorrow's hosts",
+pre:["Check the host has arrived or is on the way","Open the live dashboard and stats","Check kit: phone battery, lights, audio","Review today's products and prices","Send the first update after going live"],
+post:["Send the end-of-stream summary","Save dashboard screenshots","Tidy the room and charge devices","Check the actual end time"],
+r1:"① This session",pickShift:"Pick a shift (my schedule today)",actualStart:"Actual start time",now:"Now",shiftDetail:"Shift details (filled in from the shift)",
+room:"Room",host:"Host",mod:"Moderator",date:"Date",schS:"Scheduled start",schE:"Scheduled end",reset:"Clear this session",
+r2:"② Half-hour update",slotLabel:"Time this host has been live",firstLabel:"First stream (room just went live, all sales belong to this host)",baseLabel:"Cumulative GMV when the previous host ended (£)",
+curLabel:"Current cumulative GMV in the dashboard (£)",status:"Host status",sg:"Green · good",sy:"Amber · tired",sr:"Red · not good",cg:"Green",cy:"Amber",cr:"Red",
+copyHalf:"Copy update",zeroTitle:"⚠ 1 hour in and GMV is still 0. Check with the team whether to continue.",copyMsg:"Copy message",
+r3:"③ End-of-stream summary",endLabel:"End time",finLabel:"Cumulative GMV at end (£)",endNow:"Set end time to now",copySum:"Copy summary and log hours",receiptBtn:"🧾 Today's receipt",receiptShort:"🧾 Today's receipt",
+hoursTitle:"④ Hours & pay",hoursSub:"logged when you copy a summary",copyWeek:"📋 Copy this week",manualAdd:"Add an entry by hand",actS:"Actual start",actE:"Actual end",add:"Add",
+payRules:"Pay rules (sample values, edit to match your payslip)",pTrial:"Trial hourly rate £",pBase:"Standard hourly rate £",pTrialH:"Trial hours",pOffset:"Hours worked before logging",pWknd:"Weekend bonus %",pStack:"Multiple bonuses",
+stackMax:"Highest one only",stackAdd:"Add together",pEve:"Evening bonus %",pEveH:"Evening bonus from (hour)",pLate:"Late-night bonus %",pLateH:"Late-night bonus from (hour)",pTaxi1:"Late finish taxi £",pTaxi2:"After-midnight taxi £",
+payHint:"Calculated per minute. Taxi allowance only applies to entries marked Taxi.",
+setPeople:"People & preferences",me:"Which moderator am I",arrive:"Ask hosts to arrive this many minutes early",addRoom:"Rooms",addHost:"Hosts",addMod:"Moderators",groupsLabel:"",groupsHint:"Tap to toggle (green = already in the group). For tomorrow's solo shifts where you're not in the host's group yet, Tomorrow drafts a message asking the coordinator to add you.",
+setData:"Data",schedImport:"Import schedule (JSON array)",schedLoad:"Import (replace)",schedShow:"Show current",
+schedHint:"For everyday use, Add a shift above is all you need. This box is for the AI assistant to write a whole week at once. Format is in the README.",
+exportAll:"Export all data",resetAll:"Reset to demo data",
+copied:"Copied",saved:"Saved",imported:"Imported {n} shifts",badJson:"That JSON doesn't parse",confirmReset:"Clear everything and restore demo data?",
+noShifts:"No shifts for you today",noShiftsTm:"No shifts for you tomorrow",solo:"solo",pair:"paired",
+wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
+todayTitle:"{wd} {md} · {n} shifts",tmSub:"{wd} {md}",
+confirmCard:"To {host}",askCard:"To the coordinator (not in {host}'s group yet)",
+askMsg:"Hi! I have a stream with {host} tomorrow ({md}, {list}). Could you add me to her group chat? Thank you!",
+zeroMsg:"{room} with {host} has been live {slot}h and GMV is still 0. Should we keep going?",
+halfFmt:"{md} {room}, {host}, {slot}h, GMV {gmv}, GMV/h {gmvh}, {color}",
+sumFmt:"{md} {room}\n{s}-{e} ({dur}) - GMV £{gmv} (GMV/h £{gmvh}) - {host} - {mod}",
+diffFirst:"First stream: this host's GMV = current total = <b>£{v}</b>",diffNorm:"This host's GMV = current − base = <b>£{v}</b>",diffNeg:"⚠ Current total is below the base. Check the numbers.",
+fillHint:"Fill in the fields above to generate the update",fillSum:"Fill in end time and GMV to generate the summary",
+who:"{room} · {host} · {mod}",
+wkLabel:"{a} – {b}",stHours:"Hours this week",stPay:"Est. pay this week",stMoH:"Month {m} hours",stMoP:"Month {m} pay (gross)",
+taxi:"Taxi",del:"Delete",noEnt:"Nothing logged this week",
+rcTitle:"Shift complete",rcAct:"Actual time",rcSch:"Scheduled time",rcWage:"Pay (gross)",rcTaxi:"Taxi allowance",rcNet:"Total (gross)",rcNote:"Estimate from your pay rules. Your payslip is final.",rcBye:"Nice work, you're done 👋",close:"Close",rcNone:"No hours logged yet",
+weekCopy:"Hours {a} ~ {b}, total {h}",
+codesLead:"",aiTitle:"AI assistant commands",aiHint:"Tap to copy, then send to your own AI assistant. README explains each one.",schShort:"Sched.",
+codes:[["sync","sync schedule"],["remind","add today's reminders"],["moved","move reminders to actual start"],["hours","check hours"]],
+roomP:"Room ",hostP:"Host ",modP:"Mod ",slotHint:"update #{n}",hMe:"About me",meHint:"Today and Tomorrow show only this moderator's shifts. Arrival time in confirmations = start time minus these minutes.",hSched:"Schedule",addShift:"Add a shift",addShiftBtn:"＋ Add to schedule",upcoming:"Coming up",advJson:"Advanced: bulk import (for the AI assistant)",hNames:"Names",namesHint:"These names appear in every dropdown. Type a name and tap Add. Tap × to remove.",hGroups:"Host group chats I'm in",phRoom:"e.g. Room E",phHost:"e.g. Host G",phMod:"e.g. Mod D",eyeOff:"Amounts hidden",eyeOn:"Amounts shown",openWA:"Open in WhatsApp",shiftAdded:"Shift added",needFields:"Date, room, start and end are required",noUpcoming:"No shifts yet"}
+};
+const CONFIRM_EN={
+  first:"Hiii {host}! 😊 Just confirming our stream tomorrow ({md}) {s}–{e}. Please arrive by {arr}. See you tomorrow! 💕",
+  chain:"Hiii {host}! 😊 Just confirming our stream tomorrow ({md}) {s}–{e}. Please come straight over after your previous stream. See you tomorrow! 💕",
+  rest:"Hiii {host}! 😊 Just confirming our stream tomorrow ({md}) {s}–{e}. After your earlier stream, have a little rest and come over by {arr}. See you tomorrow! 💕"
+};
+
+/* ============ storage ============ */
+const NS="lma2.";
+const store={get(k,d){try{const v=localStorage.getItem(NS+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v))}catch(e){}}};
+
+/* ============ helpers ============ */
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const ymd=dt=>dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());
+const addDays=(s,n)=>{const[y,m,d]=s.split("-").map(Number);return ymd(new Date(y,m-1,d+n))};
+const dow=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).getDay()};
+const md=s=>{const[,m,d]=s.split("-").map(Number);return m+"."+d};
+const toMin=t=>{if(!t)return null;const m=String(t).match(/^(\d{1,2}):?(\d{2})$/);return m?(+m[1])*60+(+m[2]):null};
+const hm=n=>pad(Math.floor(((n%1440)+1440)%1440/60))+":"+pad(((n%60)+60)%60);
+const normT=v=>{const n=toMin(String(v).trim());return n==null?"":hm(n)};
+const dur=n=>{const h=Math.floor(n/60),m=n%60;return h?(m?`${h}h${m}min`:`${h}h`):`${m}min`};
+const fmtH=n=>{const h=Math.floor(n/60),m=n%60;return `${h}h${pad(m)}`};
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
+const TODAY=()=>ymd(new Date());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let LANG=store.get("lang","zh");
+const t=(k,v)=>{let s=(I18N[LANG][k]??I18N.zh[k]??k);if(v&&typeof s==="string")s=s.replace(/\{(\w+)\}/g,(_,x)=>v[x]??"");return s};
+const isCode=v=>/^[A-Z]$/.test(v||"");
+const nm=(kind,v)=>!v?"—":isCode(v)?t(kind+"P")+v:v;
+function toast(msg){const e=$("toast");e.textContent=msg||t("copied");e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1300)}
+async function copy(txt){try{await navigator.clipboard.writeText(txt)}catch(e){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}toast()}
+
+/* ============ demo data ============ */
+function demoSchedule(){
+  const T=TODAY(),rows=[];
+  const add=(off,r,s,e,h,m)=>rows.push({d:addDays(T,off),r,s,e,h,m});
+  // a regular weekly pattern: afternoon in Room A, evening in Room B
+  for(let off=-13;off<=0;off++){add(off,"A","14:00","16:00","B","A");add(off,"B","18:00","20:00","C","A")}
+  add(0,"C","15:00","17:00","D","B");
+  add(1,"C","12:00","14:00","E","A");add(1,"A","14:00","16:00","E","A");add(1,"B","18:00","20:00","C","A");add(1,"D","18:00","20:00","F","C");
+  return rows;
+}
+function demoWorklog(){
+  const T=TODAY(),out=[];
+  // actual times sit close to the schedule: on time, a couple of minutes late, or a few minutes early
+  const st=[0,2,0,1,0,3,0],en=[0,0,-4,0,2,0,-2];
+  demoSchedule().filter(r=>r.m==="A"&&r.d<T).forEach((r,i)=>{
+    const k=i%7;out.push({d:r.d,r:r.r,h:r.h,s:hm(toMin(r.s)+st[k]),e:hm(toMin(r.e)+en[k]),ss:r.s,se:r.e,taxi:false});
+  });
+  return out;
+}
+function demoReports(){
+  const g=[100,0,150,80,50,200,120,40];
+  return demoWorklog().map((w,i)=>{const n=toMin(w.e)-toMin(w.s);return{d:w.d,r:w.r,h:w.h,start:w.s,end:w.e,min:n,gmv:g[i%g.length],gmvh:Math.round(g[i%g.length]/n*60)}});
+}
+const PAYDEF={trial:13,base:15,trialH:10,offset:0,wknd:10,eve:10,eveH:19,late:25,lateH:23,stack:"max",taxi1:4,taxi2:8};
+let cfg,sched,worklog,reports,S,checks;
+function loadAll(){
+  cfg=store.get("cfg",null);
+  if(!cfg){cfg={me:"A",arrive:15,rooms:["A","B","C","D"],hosts:["A","B","C","D","E","F"],mods:["A","B","C"],groups:["B","C"],pay:{...PAYDEF}};store.set("cfg",cfg)}
+  cfg.pay={...PAYDEF,...cfg.pay};
+  sched=store.get("sched",null);if(!sched){sched=demoSchedule();store.set("sched",sched)}
+  worklog=store.get("worklog",null);if(!worklog){worklog=demoWorklog();store.set("worklog",worklog)}
+  reports=store.get("reports",null);if(!reports){reports=demoReports();store.set("reports",reports)}
+  checks=store.get("checks",{});
+  S=store.get("session",null)||blankSession();
+}
+function blankSession(){return{date:TODAY(),room:"",host:"",mod:cfg?cfg.me:"A",schS:"",schE:"",start:"",slot:0.5,first:true,base:"",cur:"",color:"g",end:"",fin:"",log:[]}}
+const save=k=>store.set(k,{cfg,sched,worklog,reports,checks,session:S}[k]);
+
+/* ============ pay ============ */
+const isWknd=d=>{const w=dow(d);return w===0||w===6};
+function calcAll(){
+  const p=cfg.pay,out=new Map();
+  let cum=(+p.offset||0)*60;const lim=(+p.trialH||0)*60;
+  worklog.slice().sort((a,b)=>(a.d+a.s).localeCompare(b.d+b.s)).forEach(e=>{
+    const st=toMin(e.s);let n=toMin(e.e)-st;if(n<0)n+=1440;
+    let money=0;
+    for(let i=0;i<n;i++){
+      const rate=(cum+i)<lim?+p.trial:+p.base,ab=st+i,tm=ab%1440;
+      const late=(ab>=1440||tm>=p.lateH*60||tm<360)?p.late/100:0;
+      const eve=(!late&&tm>=p.eveH*60)?p.eve/100:0;
+      const tb=late||eve,wk=isWknd(e.d)?p.wknd/100:0;
+      money+=rate/60*(1+(p.stack==="add"?tb+wk:Math.max(tb,wk)));
+    }
+    cum+=n;
+    const endAbs=st+n;let taxi=0;if(e.taxi){if(endAbs>=1440)taxi=+p.taxi2;else if(endAbs>=p.lateH*60)taxi=+p.taxi1}
+    out.set(e,{n,money,taxi});
+  });
+  return out;
+}
+
+/* ============ i18n apply ============ */
+function applyI18n(){
+  document.documentElement.lang=LANG==="zh"?"zh-CN":"en";
+  document.querySelectorAll("[data-i]").forEach(e=>{e.textContent=t(e.dataset.i)});
+  document.querySelectorAll("[data-ip]").forEach(e=>{e.placeholder=t(e.dataset.ip)});
+  document.querySelectorAll("#lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===LANG));
+  const c=$("color").children;c[0].textContent=t("sg");c[1].textContent=t("sy");c[2].textContent=t("sr");
+  const o=$("pStack").options;o[0].textContent=t("stackMax");o[1].textContent=t("stackAdd");
+  $("eye").textContent=(SHOW?"👁 ":"🙈 ")+t(SHOW?"eyeOn":"eyeOff");$("eye").classList.toggle("on",SHOW);
+  $("codes").innerHTML=t("codes").map(([c,d])=>`<button data-code="${c}">${c} · ${d}</button>`).join("");
+}
+I18N.zh.phTime="直接打数字，如 1515";I18N.en.phTime="Type digits, e.g. 1515";
+I18N.zh.phBase="接着上一场会自动填";I18N.en.phBase="Filled in from the previous stream";
+I18N.zh.phCur="后台看到的数";I18N.en.phCur="Number shown in the dashboard";
+
+/* ============ tabs ============ */
+let TAB=store.get("tab","today"),SUB=null;
+function showTab(tb){TAB=tb;store.set("tab",tb);
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tb));
+  const sub=SUB||(new Date().getHours()>=15?"tm":"td");
+  document.querySelectorAll("[data-pane]").forEach(e=>{const show=e.dataset.pane===tb&&(!e.dataset.sub||e.dataset.sub===sub);e.style.display=show?(e.classList.contains("sub")?"grid":"block"):"none"});
+  document.querySelectorAll("#subSeg button").forEach(b=>b.classList.toggle("on",b.dataset.sub===sub));
+  render();try{window.scrollTo(0,0)}catch(_){}
+}
+
+/* ============ TODAY ============ */
+const myShifts=d=>sched.filter(r=>r.d===d&&r.m===cfg.me).sort((a,b)=>a.s.localeCompare(b.s));
+const isSolo=r=>!sched.some(x=>x!==r&&x.d===r.d&&x.r===r.r&&x.s===r.s&&x.m&&x.m!==r.m);
+function renderToday(){
+  const T=TODAY(),list=myShifts(T);
+  $("tdTitle").textContent=t("todayTitle",{md:md(T),wd:t("wd")[dow(T)],n:list.length});
+  $("tdShifts").innerHTML=list.length?list.map((r,i)=>`<button class="shift" data-pick="${i}"><b>${r.s}–${r.e}</b> · ${esc(nm("room",r.r))}<span class="badge ${isSolo(r)?"solo":"pair"}">${t(isSolo(r)?"solo":"pair")}</span><br><small>${t("host")}: ${esc(nm("host",r.h))}</small></button>`).join(""):`<div class="empty">${t("noShifts")}</div>`;
+  const ck=checks[T]||{};
+  const mk=(kind,items)=>items.map((txt,i)=>{const k=kind+i;return `<label class="ck${ck[k]?" done":""}"><input type="checkbox" data-ck="${k}"${ck[k]?" checked":""}><span>${txt}</span></label>`}).join("");
+  $("preList").innerHTML=mk("pre",t("pre"));$("postList").innerHTML=mk("post",t("post"));
+  const cnt=(kind,n)=>`${Object.keys(ck).filter(k=>k.startsWith(kind)&&ck[k]).length}/${n}`;
+  $("preProg").textContent=cnt("pre",t("pre").length);$("postProg").textContent=cnt("post",t("post").length);
+  // tomorrow
+  const D=addDays(T,1),tl=myShifts(D);
+  $("tmSub").textContent=t("tmSub",{md:md(D),wd:t("wd")[dow(D)]});
+  if(!tl.length){$("tmList").innerHTML=`<div class="empty">${t("noShiftsTm")}</div>`;return}
+  const byHost={};tl.forEach(r=>(byHost[r.h]=byHost[r.h]||[]).push(r));
+  let html="";
+  Object.entries(byHost).forEach(([h,rs])=>{
+    if(!h)return;const r=rs[0];const prev=sched.filter(x=>x.d===D&&x.h===h&&x.e<=r.s).sort((a,b)=>b.e.localeCompare(a.e))[0];
+    const arr=hm(toMin(r.s)-(+cfg.arrive||0)),last=rs[rs.length-1];
+    const gap=prev?toMin(r.s)-toMin(prev.e):null;
+    const tpl=!prev?"first":gap<15?"chain":"rest";
+    const host=isCode(h)?"Host "+h:h;
+    const msg=CONFIRM_EN[tpl].replace("{host}",host).replace("{md}",md(D)).replace("{s}",r.s).replace("{e}",last.e).replace("{arr}",arr);
+    html+=`<div class="msg"><div class="t">${esc(t("confirmCard",{host:nm("host",h)}))}</div><div class="out" style="margin-top:4px">${esc(msg)}</div><div class="btnrow"><button class="btn sec" data-copy="${esc(msg)}">${t("copyMsg")}</button><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">${t("openWA")}</a></div></div>`;
+  });
+  const need={};tl.filter(isSolo).forEach(r=>{if(!cfg.groups.includes(r.h))(need[r.h]=need[r.h]||[]).push(r)});
+  Object.entries(need).forEach(([h,rs])=>{
+    const msg=t("askMsg",{md:md(D),host:nm("host",h),list:rs.map(r=>`${nm("room",r.r)} ${r.s}–${r.e}`).join(", ")});
+    html+=`<div class="msg"><div class="t">${esc(t("askCard",{host:nm("host",h)}))}</div><div class="out" style="margin-top:4px">${esc(msg)}</div><div class="btnrow"><button class="btn sec" data-copy="${esc(msg)}">${t("copyMsg")}</button><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">${t("openWA")}</a></div></div>`;
+  });
+  $("tmList").innerHTML=html;
+}
+
+/* ============ REPORT ============ */
+const cumKey=(d,r)=>"cum."+d+"."+r;
+function fillSelects(){
+  const opt=(kind,arr,v)=>`<option value="">—</option>`+arr.map(x=>`<option value="${esc(x)}"${x===v?" selected":""}>${esc(nm(kind,x))}</option>`).join("");
+  $("room").innerHTML=opt("room",cfg.rooms,S.room);$("host").innerHTML=opt("host",cfg.hosts,S.host);$("mod").innerHTML=opt("mod",cfg.mods,S.mod);
+  $("mRoom").innerHTML=opt("room",cfg.rooms,"");
+  $("me").innerHTML=cfg.mods.map(x=>`<option value="${esc(x)}"${x===cfg.me?" selected":""}>${esc(nm("mod",x))}</option>`).join("");
+  const sh=myShifts(S.date||TODAY());
+  $("shiftSel").innerHTML=`<option value="">—</option>`+sh.map((r,i)=>`<option value="${i}"${r.r===S.room&&r.s===S.schS?" selected":""}>${r.s}–${r.e} · ${esc(nm("room",r.r))} · ${esc(nm("host",r.h))}</option>`).join("");
+}
+function pickShift(r){
+  const prevCum=store.get(cumKey(r.d,r.r),null);
+  Object.assign(S,blankSession(),{date:r.d,room:r.r,host:r.h,mod:r.m,schS:r.s,schE:r.e,start:r.s,first:prevCum==null,base:prevCum==null?"":String(prevCum)});
+  save("session");
+}
+function sessGmv(v){const c=parseFloat(v);if(isNaN(c))return null;return S.first?c:c-(parseFloat(S.base)||0)}
+function renderReport(){
+  fillSelects();
+  $("dateShow").textContent=md(S.date);
+  ["start","schS","schE","end","base","cur","fin"].forEach(k=>{if(document.activeElement!==$(k))$(k).value=S[k]||""});
+  $("date").value=S.date;$("first").checked=!!S.first;$("baseBox").style.display=S.first?"none":"block";
+  $("slot").textContent=S.slot+"h";
+  $("whoLine").textContent=S.room?t("who",{room:nm("room",S.room),host:nm("host",S.host),mod:nm("mod",S.mod)}):"";
+  [...$("color").children].forEach(b=>b.classList.toggle("on",b.dataset.v===S.color));
+  $("slotHint").textContent=S.log.length?t("slotHint",{n:S.log.length+1}):"";
+  const g=sessGmv(S.cur);
+  $("diffLine").innerHTML=g==null?"":(g<0?t("diffNeg"):t(S.first?"diffFirst":"diffNorm",{v:Math.round(g)}));
+  if(g!=null&&S.room&&S.host){
+    const txt=t("halfFmt",{md:md(S.date),room:nm("room",S.room),host:nm("host",S.host),slot:S.slot,gmv:Math.round(g),gmvh:Math.round(g/S.slot),color:t("c"+S.color)});
+    $("halfOut").textContent=txt;
+  }else $("halfOut").textContent=t("fillHint");
+  const zero=g===0&&S.slot>=1;$("zeroBox").style.display=zero?"block":"none";
+  if(zero)$("zeroOut").textContent=t("zeroMsg",{room:nm("room",S.room),host:nm("host",S.host),slot:S.slot});
+  $("log").innerHTML=S.log.map(l=>`<div>${esc(l)}</div>`).join("");
+  $("sumOut").textContent=sumText()||t("fillSum");
+}
+function sumText(){
+  const s=toMin(S.start),e=toMin(S.end),g=sessGmv(S.fin);
+  if(s==null||e==null||g==null||!S.room)return"";
+  let n=e-s;if(n<=0)n+=1440;
+  return t("sumFmt",{md:md(S.date),room:nm("room",S.room),s:hm(s),e:hm(e),dur:dur(n),gmv:Math.round(g),gmvh:Math.round(g/n*60),host:nm("host",S.host),mod:nm("mod",S.mod)});
+}
+function commitSummary(){
+  const s=toMin(S.start),e=toMin(S.end),g=sessGmv(S.fin);let n=e-s;if(n<=0)n+=1440;
+  const ent={d:S.date,r:S.room,h:S.host,s:hm(s),e:hm(e),ss:S.schS,se:S.schE,taxi:false};
+  const i=worklog.findIndex(w=>w.d===ent.d&&w.r===ent.r&&w.s===ent.s);
+  if(i>=0){ent.taxi=worklog[i].taxi;worklog[i]=ent}else worklog.push(ent);save("worklog");
+  const rep={d:S.date,r:S.room,h:S.host,start:ent.s,end:ent.e,min:n,gmv:Math.round(g),gmvh:Math.round(g/n*60)};
+  const j=reports.findIndex(x=>x.d===rep.d&&x.r===rep.r&&x.start===rep.start);if(j>=0)reports[j]=rep;else reports.push(rep);save("reports");
+  store.set(cumKey(S.date,S.room),parseFloat(S.fin));
+}
+
+/* ============ HOURS ============ */
+let wkOff=0;
+function weekRange(off){const d=new Date();const w=(d.getDay()+6)%7;const mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-w+off*7);return[ymd(mon),addDays(ymd(mon),6)]}
+function renderHours(){
+  const map=calcAll(),[a,b]=weekRange(wkOff);
+  $("wkLabel").textContent=t("wkLabel",{a:md(a),b:md(b)});
+  const wk=worklog.filter(e=>e.d>=a&&e.d<=b).sort((x,y)=>(y.d+y.s).localeCompare(x.d+x.s));
+  let tm=0,mny=0;wk.forEach(e=>{const c=map.get(e);tm+=c.n;mny+=c.money+c.taxi});
+  $("wkStats").innerHTML=stat(t("stHours"),fmtH(tm))+stat(t("stPay"),money(mny));
+  $("wkList").innerHTML=wk.length?wk.map(e=>{const c=map.get(e),i=worklog.indexOf(e),late=toMin(e.s)+c.n>=cfg.pay.lateH*60;
+    return `<div class="ent"><div class="m"><div><b>${t("wd")[dow(e.d)]} ${md(e.d)}</b> <span class="rm">${esc(nm("room",e.r))}</span></div><small>${e.s}–${e.e}${e.ss?` · ${t("schShort")} ${e.ss}–${e.se}`:""}</small></div>${late?`<label><input type="checkbox" data-taxi="${i}"${e.taxi?" checked":""}>${t("taxi")}</label>`:""}<div class="rt"><b>${dur(c.n)}</b><small>${money(c.money+c.taxi)}</small></div><span class="x" data-del="${i}" title="${t("del")}">×</span></div>`}).join(""):`<div class="empty">${t("noEnt")}</div>`;
+  const mo=TODAY().slice(0,7),m=+mo.slice(5);let mm=0,mp=0;
+  worklog.filter(e=>e.d.startsWith(mo)).forEach(e=>{const c=map.get(e);mm+=c.n;mp+=c.money+c.taxi});
+  $("moStats").innerHTML=stat(t("stMoH",{m}),fmtH(mm))+stat(t("stMoP",{m}),money(mp));
+  const p=cfg.pay;["Trial","Base","TrialH","Offset","Wknd","Eve","EveH","Late","LateH","Taxi1","Taxi2"].forEach(k=>{const key=k[0].toLowerCase()+k.slice(1);if(document.activeElement!==$("p"+k))$("p"+k).value=p[key]});
+  $("pStack").value=p.stack;$("payBox").style.display=SHOW?"block":"none";
+}
+let SHOW=store.get("show",false);
+const money=v=>SHOW?"£"+(+v).toFixed(2):`<span class="masked">£••.••</span>`;
+const stat=(a,b)=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`;
+
+/* ============ RECEIPT ============ */
+function showReceipt(){
+  const map=calcAll();const days=[...new Set(worklog.map(e=>e.d))].sort();
+  const d=days.includes(TODAY())?TODAY():days[days.length-1];
+  if(!d){$("paper").innerHTML=`<p>${t("rcNone")}</p><button class="btn" id="rcClose">${t("close")}</button>`;$("rcpt").classList.add("show");return}
+  const ents=worklog.filter(e=>e.d===d).sort((a,b)=>a.s.localeCompare(b.s));
+  let am=0,sm=0,wage=0,taxi=0;
+  const rows=ents.map(e=>{const c=map.get(e);am+=c.n;wage+=c.money;taxi+=c.taxi;
+    const ss=toMin(e.ss),se=toMin(e.se);if(ss!=null&&se!=null)sm+=se-ss;
+    const r=reports.find(x=>x.d===d&&x.r===e.r&&x.start===e.s);
+    return `<div><b>${esc(nm("room",e.r))}${e.h?" · "+esc(nm("host",e.h)):""}</b></div><div class="r"><span>${e.s}–${e.e} (${dur(c.n)})</span><span>${r?`£${r.gmv} · £${r.gmvh}/h`:""}</span></div>`}).join("");
+  $("paper").innerHTML=`<h3>🧾 ${t("rcTitle")}</h3><div style="text-align:center">${md(d)} ${t("wd")[dow(d)]} · ${esc(nm("mod",cfg.me))}</div><div class="dash"></div>${rows}<div class="dash"></div>
+  <div class="r"><span>${t("rcAct")}</span><b>${dur(am)}</b></div>${sm?`<div class="r"><span>${t("rcSch")}</span><span>${dur(sm)}</span></div>`:""}<div class="dash"></div>
+  <div class="r"><span>${t("rcWage")}</span><span>${money(wage)}</span></div>${taxi?`<div class="r"><span>${t("rcTaxi")}</span><span>${money(taxi)}</span></div>`:""}<div class="r"><b>${t("rcNet")}</b><b>${money(wage+taxi)}</b></div>
+  <div style="text-align:center;color:#888;font-size:12px;margin-top:6px">${t("rcNote")}</div><div class="dash"></div><div style="text-align:center">${t("rcBye")}</div>
+  <button class="btn" id="rcClose">${t("close")}</button>`;
+  $("rcpt").classList.add("show");
+}
+
+/* ============ SETTINGS ============ */
+function renderSet(){
+  fillSelects();$("arrive").value=cfg.arrive;
+  const opt=(kind,arr,v)=>arr.map(x=>`<option value="${esc(x)}"${x===v?" selected":""}>${esc(nm(kind,x))}</option>`).join("");
+  $("aRoom").innerHTML=`<option value="">—</option>`+opt("room",cfg.rooms,"");$("aHost").innerHTML=`<option value="">—</option>`+opt("host",cfg.hosts,"");$("aMod").innerHTML=opt("mod",cfg.mods,cfg.me);
+  if(!$("aDate").value)$("aDate").value=addDays(TODAY(),1);
+  const up=sched.map((r,i)=>[r,i]).filter(([r])=>r.d>=TODAY()).sort((a,b)=>(a[0].d+a[0].s).localeCompare(b[0].d+b[0].s));
+  $("schedList").innerHTML=up.length?up.map(([r,i])=>`<div class="li"><span><b>${t("wd")[dow(r.d)]} ${md(r.d)}</b> ${r.s}–${r.e} · ${esc(nm("room",r.r))} · ${esc(nm("host",r.h))}${r.m&&r.m!==cfg.me?` · ${esc(nm("mod",r.m))}`:""}</span><span class="x" data-dels="${i}">×</span></div>`).join(""):`<div class="empty">${t("noUpcoming")}</div>`;
+  const chips=(id,kind,arr)=>{$(id).innerHTML=arr.map((x,i)=>`<span class="chip">${esc(nm(kind,x))}<b data-rm="${kind}:${i}">×</b></span>`).join("")};
+  chips("roomChips","room",cfg.rooms);chips("hostChips","host",cfg.hosts);chips("modChips","mod",cfg.mods);
+  $("grpChips").innerHTML=cfg.hosts.map(h=>`<span class="chip${cfg.groups.includes(h)?" on":""}" data-grp="${esc(h)}" style="cursor:pointer">${cfg.groups.includes(h)?"✓ ":""}${esc(nm("host",h))}</span>`).join("");
+}
+
+/* ============ render ============ */
+function render(){if(TAB==="today")renderToday();else if(TAB==="report")renderReport();else if(TAB==="hours")renderHours();else renderSet()}
+
+/* ============ events ============ */
+document.addEventListener("click",e=>{
+  const el=e.target.closest("button,[data-grp],[data-rm],[data-dels]");if(!el)return;
+  const d=el.dataset;
+  if(d.tab)return showTab(d.tab);
+  if(d.sub){SUB=d.sub;return showTab("today")}
+  if(d.l){LANG=d.l;store.set("lang",LANG);applyI18n();return render()}
+  if(d.pick!==undefined){pickShift(myShifts(TODAY())[+d.pick]);return showTab("report")}
+  if(d.copy!==undefined)return copy(d.copy);
+  if(d.code)return copy(d.code);
+  if(d.now){S[d.now]=nowHM();save("session");return render()}
+  if(d.v){S.color=d.v;save("session");return render()}
+  if(d.rcpt)return showReceipt();
+  if(el.id==="rcClose")return $("rcpt").classList.remove("show");
+  if(d.del!==undefined){worklog.splice(+d.del,1);save("worklog");return render()}
+  if(d.grp!==undefined){const h=d.grp,i=cfg.groups.indexOf(h);i>=0?cfg.groups.splice(i,1):cfg.groups.push(h);save("cfg");return render()}
+  if(d.dels!==undefined){sched.splice(+d.dels,1);save("sched");return render()}
+  if(d.rm){const[k,i]=d.rm.split(":");cfg[k+"s"].splice(+i,1);save("cfg");return render()}
+  switch(el.id){
+    case"minus":S.slot=Math.max(0.5,S.slot-0.5);save("session");return render();
+    case"plus":S.slot+=0.5;save("session");return render();
+    case"copyHalf":{const tx=$("halfOut").textContent;if(sessGmv(S.cur)==null)return;copy(tx);S.log.unshift(nowHM()+" · "+tx);S.slot+=0.5;save("session");return render()}
+    case"copyZero":return copy($("zeroOut").textContent);
+    case"copySum":{const tx=sumText();if(!tx)return;copy(tx);commitSummary();return render()}
+    case"newSession":S=blankSession();save("session");return render();
+    case"wkPrev":wkOff--;return render();case"wkNext":wkOff++;return render();
+    case"copyWeek":{const map=calcAll(),[a,b]=weekRange(wkOff);const wk=worklog.filter(x=>x.d>=a&&x.d<=b).sort((x,y)=>(x.d+x.s).localeCompare(y.d+y.s));let tm=0;
+      const lines=wk.map(x=>{const c=map.get(x);tm+=c.n;return `${md(x.d)} ${nm("room",x.r)} ${x.s}-${x.e}（${fmtH(c.n)}）${x.taxi?" "+t("taxi"):""}`});
+      return copy(t("weekCopy",{a,b,h:fmtH(tm)})+"\n"+lines.join("\n"))}
+    case"mAdd":{const dd=$("mDate").value,r=$("mRoom").value,s=$("mS").value,e2=$("mE").value;if(!dd||!r||!s||!e2)return;worklog.push({d:dd,r,h:"",s,e:e2,ss:"",se:"",taxi:false});save("worklog");toast(t("saved"));return render()}
+    case"addRoom":case"addHost":case"addMod":{const k=el.id.slice(3).toLowerCase(),inp=$("new"+el.id.slice(3)),v=inp.value.trim();if(v&&!cfg[k+"s"].includes(v)){cfg[k+"s"].push(v);save("cfg")}inp.value="";return render()}
+    case"schedLoad":{try{const arr=JSON.parse($("schedTxt").value);if(!Array.isArray(arr))throw 0;sched=arr.map(r=>({d:r.d,r:r.r,s:normT(r.s),e:normT(r.e),h:r.h||"",m:r.m||""}));save("sched");toast(t("imported",{n:sched.length}))}catch(_){toast(t("badJson"))}return}
+    case"schedShow":$("schedTxt").value=JSON.stringify(sched,null,1);return;
+    case"eye":SHOW=!SHOW;store.set("show",SHOW);applyI18n();return render();
+    case"aAdd":{const r={d:$("aDate").value,r:$("aRoom").value,s:normT($("aS").value),e:normT($("aE").value),h:$("aHost").value,m:$("aMod").value};
+      if(!r.d||!r.r||!r.s||!r.e)return toast(t("needFields"));sched.push(r);save("sched");$("aS").value=$("aE").value="";toast(t("shiftAdded"));return render()}
+    case"exportAll":return copy(JSON.stringify({cfg,sched,worklog,reports},null,1));
+    case"resetAll":if(confirm(t("confirmReset"))){["cfg","sched","worklog","reports","checks","session"].forEach(k=>{try{localStorage.removeItem(NS+k)}catch(_){}});
+      try{Object.keys(localStorage).filter(k=>k.startsWith(NS+"cum.")).forEach(k=>localStorage.removeItem(k))}catch(_){}loadAll();render()}return;
+  }
+});
+$("rcpt").addEventListener("click",e=>{if(e.target.id==="rcpt")$("rcpt").classList.remove("show")});
+document.addEventListener("change",e=>{
+  const el=e.target,d=el.dataset;
+  if(d.ck){const T=TODAY();checks[T]=checks[T]||{};checks[T][d.ck]=el.checked;save("checks");return render()}
+  if(d.taxi!==undefined){worklog[+d.taxi].taxi=el.checked;save("worklog");return render()}
+  if(el.id==="shiftSel"&&el.value!==""){pickShift(myShifts(S.date)[+el.value]);return render()}
+  if(["room","host","mod"].includes(el.id)){S[el.id]=el.value;save("session");return render()}
+  if(el.id==="date"){S.date=el.value||TODAY();save("session");return render()}
+  if(el.id==="first"){S.first=el.checked;save("session");return render()}
+  if(el.id==="me"){cfg.me=el.value;save("cfg");return render()}
+  if(el.id==="pStack"){cfg.pay.stack=el.value;save("cfg");return render()}
+  if(["start","schS","schE","end"].includes(el.id)){S[el.id]=normT(el.value);save("session");return render()}
+});
+document.addEventListener("input",e=>{
+  const el=e.target;
+  if(["base","cur","fin"].includes(el.id)){S[el.id]=el.value;save("session");return render()}
+  if(el.id==="arrive"){cfg.arrive=+el.value||0;save("cfg");return}
+  if(/^p[A-Z]/.test(el.id)&&el.id!=="pStack"){const k=el.id.slice(1),key=k[0].toLowerCase()+k.slice(1);cfg.pay[key]=+el.value;save("cfg");
+    const map=calcAll();const[a,b]=weekRange(wkOff);let tm=0,m=0;worklog.filter(x=>x.d>=a&&x.d<=b).forEach(x=>{const c=map.get(x);tm+=c.n;m+=c.money+c.taxi});$("wkStats").innerHTML=stat(t("stHours"),fmtH(tm))+stat(t("stPay"),money(m))}
+});
+
+loadAll();applyI18n();showTab(TAB);
+</script>
+</body>
+</html>
