@@ -12,11 +12,10 @@ Built over about six weeks of real use as a livestream moderator. Each round cam
 - One-tap "Open in WhatsApp" for drafted messages. 消息一键在 WhatsApp 打开
 - Add shifts with a simple form; JSON import moved under Advanced. 用表单手动加排班，JSON 导入收进高级
 
-## Round 5 · Pay rules from real payslips · 按真实工资单校正规则
-- Reverse-engineered the pay rules line by line from payslips: per-minute pay, weekend bonus, evening and late-night bonuses. 逐条对照工资单反推规则：按分钟、周末、晚间 / 深夜加成
+## Round 5 · Pay rules checked against pay received · 按实际到账工资校正规则
+- Corrected the pay rules by checking them against pay actually received: per-minute pay, weekend bonus, evening and late-night bonuses. 对照实际到账工资校正规则：按分钟、周末、晚间 / 深夜加成
 - Option to add bonuses together or take the highest. 加成可选叠加或取最高
 - Taxi allowance only when ticked, not automatically. 打车补贴改为勾选才计算
-- Found a shift paid at the wrong rate by checking the log against the payslip. 通过对账发现一笔按错误时薪计算的工资
 
 ## Round 4 · Usability rework · 体验重做
 - Inputs saved automatically (typing mid-stream and losing it was the biggest pain). 输入自动保存（直播中来不及点保存是最大痛点）
