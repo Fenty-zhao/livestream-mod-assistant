@@ -1,10 +1,8 @@
 # Livestream Mod Assistant · 直播场控助手
 
-[English](README.md) · **中文**
+[![English](https://img.shields.io/badge/English-E3E2E0?style=for-the-badge&labelColor=E3E2E0)](README.md) [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-1D1D1F?style=for-the-badge)](README.zh-CN.md) [![在线演示](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E6%BC%94%E7%A4%BA-%E6%89%93%E5%BC%80-25D366?style=for-the-badge)](https://fenty-zhao.github.io/livestream-mod-assistant/)
 
 ![今天 · 明天确认 · 播报 · 小票 / Today · Tomorrow · Report · Receipt](screenshot.png)
-
-**在线演示：** https://fenty-zhao.github.io/livestream-mod-assistant/
 
 ---
 
