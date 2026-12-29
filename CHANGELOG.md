@@ -3,6 +3,12 @@
 Built over about six weeks of real use as a livestream moderator. Each round came from a problem found during actual streams.
 在约六周的真实场控工作中迭代。每一轮都来自直播中实际遇到的问题。
 
+## UI refinement · 界面精修
+- One spacing scale (4/8/12/16/24px), hairline cards instead of shadows, tighter corner radius. 统一间距（4/8/12/16/24）、细线卡片代替阴影、圆角收小
+- Lists instead of boxes inside boxes; tags only for exceptions (solo shift, not in group). 用列表代替框套框；标签只标异常（单人场、未进群）
+- Quieter actions: copy / WhatsApp as text buttons, one primary button per card. 复制和 WhatsApp 改成文字按钮，每张卡片只留一个主按钮
+- Removed decorative emoji and cut explanatory text. 去掉装饰性 emoji，删减说明文字
+
 ## Public version · 公开版
 - De-identified rebuild: fictional rooms, hosts and moderators; sample pay rules. 脱敏重写：虚构名单、示例工资规则
 - Chinese / English interface toggle. 中英界面切换

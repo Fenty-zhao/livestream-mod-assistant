@@ -118,3 +118,105 @@ details{margin-top:10px}details>summary{font-size:14px;font-weight:600;cursor:po
 .masked{letter-spacing:1px;color:var(--faint)}
 .list .li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:.5px solid var(--line);font-size:13px}.list .li:first-child{border-top:0}.list .li .hn{flex:1;min-width:0}.list .li .x{flex:none;color:var(--faint);cursor:pointer;padding:2px 8px;font-size:16px}
 [data-pane]{display:none}
+
+/* ── Refinement pass: one spacing scale (4/8/12/16/24), fewer boxes, quieter chrome ── */
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--hair:rgba(55,53,47,.1)}
+body{font-size:15px;line-height:1.5;padding:0 var(--s4) 56px;letter-spacing:-.005em}
+header{padding:var(--s5) 0 var(--s1)}
+header h1{font-size:26px;letter-spacing:-.5px}
+header h1 small{font-size:12px;margin-top:2px}
+.demo{font-size:12px;color:var(--faint);margin:var(--s1) 0 var(--s3)}
+.eye{background:none;padding:4px 6px;font-weight:500;color:var(--mute)}
+.eye.on{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.tabs{padding:var(--s2) 0 var(--s3)}
+.tabs .segc,.sub{border-radius:9px;background:#EDEDEB}
+.tabs button,.sub button{font-size:13px;padding:6px 0;border-radius:7px}
+.sub{margin-bottom:var(--s3)}
+
+/* cards: hairline, no shadow, tighter radius */
+.card{border-radius:12px;padding:var(--s4);margin-bottom:var(--s3);box-shadow:none;border:1px solid var(--hair)}
+.card h2{font-size:15px;font-weight:600;margin:0 0 var(--s3)}
+.card h2 small{font-size:12px}
+.focus{box-shadow:none;border:1px solid #1D1D1F}
+label{font-size:12px;margin:var(--s3) 0 var(--s1)}
+.hint{font-size:12px;margin-top:var(--s2)}
+
+/* list rows instead of grey boxes */
+.shift{background:none;border-radius:0;padding:var(--s3) 0;margin:0;border-top:1px solid var(--hair);display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;font-size:14px}
+.shift:first-child{border-top:0;padding-top:0}
+.shift br{display:none}
+.shift b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;min-width:96px}
+.shift small{margin-left:auto;font-size:13px;color:var(--mute)}
+.shift.on{background:none;box-shadow:none}
+.shift.on b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.shift:after{content:"›";color:var(--faint);font-size:17px;margin-left:var(--s1)}
+#tmOverview .shift small{margin-left:0;flex-basis:100%;order:3}
+#tmOverview .shift:after{position:absolute;right:0}
+#tmOverview .shift{position:relative;padding-right:18px}
+.badge{border-radius:4px;font-size:11px;font-weight:600;padding:1px 6px;margin-left:0}
+.badge.pair{background:none;box-shadow:none;color:var(--mute);padding-left:0}
+.rtag{border-radius:4px;font-size:11px;padding:1px 6px}
+
+/* person header + context: plain text, no inner box */
+.phead{margin-bottom:var(--s3);gap:var(--s3)}
+.av{width:36px;height:36px;font-size:15px}
+.pn{font-size:16px;font-weight:600}
+.ctx{background:none;padding:0;border-radius:0;font-size:14px;line-height:1.6;color:var(--ink)}
+.ctx b{font-weight:600}
+.opts{background:none;border-radius:0;padding:0;margin-top:var(--s3);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.opts .toggle{padding:var(--s3) 0;font-size:14px}
+.toggle{gap:var(--s2);font-size:14px;margin-top:var(--s3)}
+
+/* messages: quote block + quiet text actions */
+.msg{padding:var(--s4) 0 0;border-top:1px solid var(--hair)}
+.msg:first-child,h2+.msg{border-top:0;padding-top:0}
+.msg .when{font-size:13px;font-weight:600;margin-bottom:var(--s2);font-variant-numeric:tabular-nums}
+.msg .when span{font-weight:400;color:var(--mute);margin-left:var(--s2)}
+.out{background:#F7F7F5;border-radius:8px;padding:var(--s3);font-size:14px;line-height:1.55;margin-top:var(--s2)}
+.msg .out{margin-top:0}
+.acts{display:flex;justify-content:flex-end;gap:var(--s1);margin:var(--s2) 0 var(--s1)}
+.act{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink);padding:6px 10px;border-radius:6px;text-decoration:none;cursor:pointer}
+.act:hover,.act:active{background:var(--fill)}
+.act.wa{color:#1a9e4b}
+.step3{background:none;padding:var(--s3) 0 0;border-top:1px solid var(--hair);margin-top:var(--s4);font-weight:500;color:var(--mute);border-radius:0}
+
+/* checklists */
+.ck{padding:10px 0;font-size:14px;border-top:1px solid var(--hair)}
+
+/* buttons: one primary per card, smaller */
+.btn{border-radius:9px;padding:11px;font-size:15px;font-weight:600;margin-top:var(--s3)}
+.btn.sec{background:var(--fill)}
+.btn.sm{height:40px}
+.btn.receipt{box-shadow:none;background:var(--fill)}
+.btn.ghost{box-shadow:none;background:none;font-weight:500;font-size:13px}
+.btnrow{gap:var(--s2);margin-top:var(--s3)}
+
+/* inputs */
+input,select{height:42px;border-radius:8px}
+input.key{height:48px;font-size:20px;border:1px solid #DAD9D5}
+.diff{background:none;padding:var(--s2) 0 0;color:var(--mute);font-size:13px}
+.diff b{color:var(--ink);font-size:16px}
+.seg button{border-radius:7px;padding:8px 0}
+.stepper button{border-radius:8px}
+
+/* stats: big number, no box */
+.stats{gap:var(--s4)}
+.stat{background:none;padding:0}
+.stat small{font-size:12px}
+.stat b{font-size:22px;font-weight:600;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.dayg{border-radius:10px}
+.codes{margin:0}
+.codes button{border-radius:6px;font-size:12px}
+label.ck{margin:0;padding:10px 0}
+#ctxCard .toggle{margin:var(--s3) 0 var(--s4);padding-bottom:var(--s3);border-bottom:1px solid var(--hair)}
+#ctxMsgs .msg:first-child{padding-top:0}
+#tmOverview .shift b{min-width:0}
+#tmTasks .msg .when{font-weight:500}
+.tin input.key+.btn.sm,.tin .btn.sm{height:48px}
+.btn[data-now="end"]{background:none;padding:6px 0;margin-top:var(--s1);width:auto;font-size:13px;font-weight:600;color:var(--ink);text-align:left}
+.btn.receipt{background:none;color:var(--ink);font-size:14px;padding:8px;margin-top:var(--s2)}
+.btn.receipt:active{background:var(--fill)}
+#copyWeek{background:none;font-size:14px;padding:8px}
+#copyWeek:active{background:var(--fill)}
+.dayg{box-shadow:none;border:0;padding:var(--s1) var(--s3) var(--s1)}
+.dayg:not(.alt){padding-left:0;padding-right:0}
